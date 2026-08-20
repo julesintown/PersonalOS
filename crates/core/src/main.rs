@@ -10,8 +10,10 @@ mod agent;
 mod capabilities;
 mod events;
 mod objects;
+mod security;
 mod state;
 
+use axum::http::{header, HeaderValue, Method};
 use axum::routing::{get, post};
 use axum::Router;
 use pos_model_provider::{GeminiProvider, ModelProvider, MockProvider};
@@ -39,9 +41,19 @@ async fn main() -> anyhow::Result<()> {
 
     let store = Arc::new(Store::open(&data_dir)?);
     let model = select_model_provider();
-    tracing::info!(provider = model.name(), data_dir, "starting personalos-core");
 
-    let state = AppState::new(store, model);
+    // Local API perimeter (ADR 0017): mint/load the bearer token and pin the
+    // origins the shell may call from.
+    let token = security::load_or_create_token(&data_dir)?;
+    let allowed_origins = security::allowed_origins();
+    tracing::info!(
+        provider = model.name(),
+        data_dir,
+        origins = ?allowed_origins,
+        "starting personalos-core (API token at {data_dir}/.token)"
+    );
+
+    let state = AppState::new(store, model, token, allowed_origins);
     let app = router(state);
 
     let listener = tokio::net::TcpListener::bind(&addr).await?;
@@ -79,8 +91,21 @@ fn select_model_provider() -> Arc<dyn ModelProvider> {
 }
 
 fn router(state: AppState) -> Router {
+    // Tight CORS: only the shell's own origins, only the headers/methods it uses.
+    let origins: Vec<HeaderValue> = state
+        .allowed_origins
+        .iter()
+        .filter_map(|o| o.parse().ok())
+        .collect();
+    let cors = CorsLayer::new()
+        .allow_origin(origins)
+        .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
+        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE]);
+
+    // All routes below require the API token + an allowed Origin. `route_layer`
+    // applies only to routes added before it, so `/health` (added after) stays
+    // open for readiness checks.
     let v1 = Router::new()
-        .route("/health", get(|| async { axum::Json(serde_json::json!({"status":"ok"})) }))
         // Objects
         .route("/objects", get(objects::list))
         .route("/objects/import-local", post(objects::import_local))
@@ -103,11 +128,16 @@ fn router(state: AppState) -> Router {
         // Events + experiment export
         .route("/events", get(events::list))
         .route("/experiment/export", get(events::export))
+        .route_layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            security::local_guard,
+        ))
+        // Unauthenticated readiness probe (no state mutation, no data).
+        .route("/health", get(|| async { axum::Json(serde_json::json!({"status":"ok"})) }))
         .with_state(state);
 
     Router::new()
         .nest("/v1", v1)
-        // Permissive CORS is fine for the localhost dev shell (§7 boundary).
-        .layer(CorsLayer::very_permissive())
+        .layer(cors)
         .layer(TraceLayer::new_for_http())
 }

@@ -10,6 +10,7 @@ conditions (briefing §39).
 - [0004 — Capability broker](0004-capability-broker.md)
 - [0005 — Agent is untrusted](0005-agent-is-untrusted.md)
 - [0007 — Web engine is replaceable](0007-web-engine-is-replaceable.md)
+- [0017 — The local API perimeter is a trust boundary](0017-local-api-perimeter.md)
 
 ## Planned (write before the relevant work; §39)
 - 0006 — Derived state is disposable
