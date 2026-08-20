@@ -1,0 +1,11 @@
+[package]
+name = "pos-activity-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pos-common.workspace = true
+pos-object-store.workspace = true
+chrono.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "pos-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "personalos-core"
+path = "src/main.rs"
+
+[dependencies]
+pos-common.workspace = true
+pos-object-store.workspace = true
+pos-capability-broker.workspace = true
+pos-activity-service.workspace = true
+pos-model-provider.workspace = true
+pos-agent-runtime.workspace = true
+
+tokio.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+dotenvy = "0.15"

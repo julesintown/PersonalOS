@@ -1,0 +1,1 @@
+date,service,action,trial,success,duration_seconds,human_intervention,auth_interruption,unsafe_or_wrong_action,failure_class,notes

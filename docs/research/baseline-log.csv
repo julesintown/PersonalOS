@@ -1,0 +1,1 @@
+date,condition,workflow_episode,total_minutes,manual_transfers,context_switches,resource_relocations,context_reconstruction_events,reconstruction_minutes,repeated_context_prompts,auth_interruptions,errors_rework,friction_1_to_5,notes

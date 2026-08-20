@@ -1,0 +1,28 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Node / shell
+node_modules/
+apps/shell/dist/
+
+# Local runtime data (canonical DB + CAS blobs) — never commit
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets — never commit (Rule 4)
+.env
+.env.local
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# TS build info
+*.tsbuildinfo
+
+# Private architecture briefing — keep local, never publish
+PersonalOS_Architecture_Briefing_*.md

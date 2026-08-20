@@ -1,0 +1,10 @@
+[package]
+name = "pos-web-runtime-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pos-common.workspace = true
+serde.workspace = true
+async-trait.workspace = true
